@@ -1,0 +1,6 @@
+{
+  "name": "EVARADO",
+  "description": "A fast, multimodal AI assistant with real-time streaming, Google Search grounding, voice conversation, custom Gems, and Play Store-ready PWA packaging.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

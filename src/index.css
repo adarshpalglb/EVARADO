@@ -1,0 +1,1004 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Chanakya-inspired luminous greeting gradient */
+.lumina-greeting {
+  background: linear-gradient(100deg, #1a73e8 0%, #5e6ad2 38%, #0ea5a4 74%, #4f46e5 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ovysha-gradient-drift 9s ease-in-out infinite;
+}
+
+.dark .lumina-greeting {
+  background: linear-gradient(100deg, #ffffff 0%, #d4d4d8 36%, #fafafa 68%, #a1a1aa 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes ovysha-gradient-drift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Soft ambient atmospheric wash behind the empty welcome stage */
+.ovysha-ambient-mesh {
+  background:
+    radial-gradient(600px circle at 18% 22%, rgba(26, 115, 232, 0.08), transparent 62%),
+    radial-gradient(540px circle at 82% 28%, rgba(14, 165, 164, 0.08), transparent 62%),
+    radial-gradient(520px circle at 52% 84%, rgba(124, 108, 246, 0.06), transparent 64%);
+}
+
+.dark .ovysha-ambient-mesh {
+  background:
+    radial-gradient(640px circle at 18% 20%, rgba(255, 255, 255, 0.045), transparent 62%),
+    radial-gradient(560px circle at 82% 28%, rgba(212, 212, 216, 0.035), transparent 62%),
+    radial-gradient(520px circle at 52% 86%, rgba(161, 161, 170, 0.03), transparent 64%);
+}
+
+.ovysha-card-lift {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, border-color 180ms ease;
+}
+
+.ovysha-card-lift:hover {
+  transform: translateY(-2px);
+}
+
+/* Smooth subtle scrollbars */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(68, 71, 70, 0.22);
+  border-radius: 9999px;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.22);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(68, 71, 70, 0.36);
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 212, 216, 0.34);
+}
+
+/* === Distinctive Chanakya Search & Typing Motions === */
+
+/* 1. Travelling prism aura rim around composer when focused / typing / searching */
+@keyframes ovysha-border-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.ovysha-composer-shell {
+  position: relative;
+  border-radius: 28px;
+  padding: 1.5px;
+  background: rgba(0, 0, 0, 0.08);
+  transition: background 240ms ease, box-shadow 260ms ease, transform 200ms ease;
+}
+
+.dark .ovysha-composer-shell {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.ovysha-composer-shell:focus-within,
+.ovysha-composer-shell.is-searching {
+  background: linear-gradient(120deg, #4285f4, #0ea5a4, #7c6cf6, #38bdf8, #4285f4);
+  background-size: 280% 280%;
+  animation: ovysha-border-flow 4.5s ease infinite;
+  box-shadow: 0 8px 32px -12px rgba(26, 115, 232, 0.34);
+}
+
+.dark .ovysha-composer-shell:focus-within,
+.dark .ovysha-composer-shell.is-searching {
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.42), rgba(161, 161, 170, 0.32), rgba(244, 244, 245, 0.48), rgba(113, 113, 122, 0.32), rgba(255, 255, 255, 0.42));
+  background-size: 280% 280%;
+  animation: ovysha-border-flow 4.5s ease infinite;
+  box-shadow: 0 12px 40px -14px rgba(255, 255, 255, 0.12);
+}
+
+.ovysha-composer-shell.is-typing {
+  animation-duration: 2.2s;
+}
+
+/* 2. Soft keystroke energy whisper line */
+@keyframes ovysha-key-pulse {
+  0% {
+    opacity: 0.4;
+    transform: scaleX(0.35);
+  }
+  45% {
+    opacity: 0.95;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.75);
+  }
+}
+
+.ovysha-typing-beam {
+  background: linear-gradient(90deg, transparent, #4285f4, #14b8a6, #7c6cf6, transparent);
+  animation: ovysha-key-pulse 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 3. Radar sweep inside active Search toggle button */
+@keyframes ovysha-radar-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.ovysha-radar-ring {
+  animation: ovysha-radar-spin 2.4s linear infinite;
+}
+
+/* 4. Orbital magnetic ring around Chanakya star while thinking/searching */
+@keyframes lumina-spin-pulse {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes ovysha-orbit-reverse {
+  0% {
+    transform: rotate(360deg) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.08);
+    opacity: 0.95;
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.55;
+  }
+}
+
+.animate-lumina-thinking {
+  animation: lumina-spin-pulse 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-ovysha-orbit {
+  animation: ovysha-orbit-reverse 1.9s linear infinite;
+}
+
+/* 5. Shimmering wave status text + liquid skeleton bars */
+@keyframes ovysha-shimmer {
+  0% {
+    background-position: -220% 0;
+  }
+  100% {
+    background-position: 220% 0;
+  }
+}
+
+.ovysha-shimmer-text {
+  background: linear-gradient(90deg, #5f6368 15%, #1a73e8 45%, #0ea5a4 55%, #5f6368 85%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ovysha-shimmer 2.1s linear infinite;
+}
+
+.dark .ovysha-shimmer-text {
+  background: linear-gradient(90deg, #71717a 15%, #f4f4f5 48%, #d4d4d8 58%, #71717a 85%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ovysha-skeleton-bar {
+  background: linear-gradient(
+    90deg,
+    rgba(26, 115, 232, 0.08) 0%,
+    rgba(14, 165, 164, 0.22) 48%,
+    rgba(124, 108, 246, 0.14) 72%,
+    rgba(26, 115, 232, 0.08) 100%
+  );
+  background-size: 240% 100%;
+  animation: ovysha-shimmer 1.7s ease-in-out infinite;
+}
+
+.dark .ovysha-skeleton-bar {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.14) 48%,
+    rgba(212, 212, 216, 0.1) 72%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  background-size: 240% 100%;
+}
+
+/* 6. Streaming status fade-in & subtle glowing comet cursor */
+@keyframes ovysha-rise-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-ovysha-rise {
+  animation: ovysha-rise-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ovysha-caret-pulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+}
+
+.dark .ovysha-typing-beam {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), rgba(212, 212, 216, 0.55), transparent);
+}
+
+.ovysha-comet-caret {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 5px;
+  border-radius: 9999px;
+  vertical-align: middle;
+  background: linear-gradient(135deg, #4285f4, #14b8a6);
+  box-shadow: 0 0 12px rgba(20, 184, 166, 0.65);
+  animation: ovysha-caret-pulse 1s ease-in-out infinite;
+}
+
+.dark .ovysha-comet-caret {
+  background: linear-gradient(135deg, #ffffff, #a1a1aa);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+}
+
+/* 7. Acoustic orb pulse for Live Voice Mode */
+@keyframes orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes orb-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.animate-orb-breathe {
+  animation: orb-breathe 2.6s ease-in-out infinite;
+}
+
+.animate-orb-ring {
+  animation: orb-ring 2s ease-out infinite;
+}
+
+/* Safe area padding helpers for mobile PWA / TWA */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Refined ChatGPT-clean markdown typography inside AI messages */
+.lumina-prose {
+  font-size: 1rem;
+  line-height: 1.68;
+  letter-spacing: -0.004em;
+  word-wrap: break-word;
+}
+
+.lumina-prose > :first-child {
+  margin-top: 0 !important;
+}
+
+.lumina-prose p {
+  margin-bottom: 0.92rem;
+}
+
+.lumina-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.lumina-prose strong {
+  font-weight: 650;
+  color: #0f172a;
+}
+
+.dark .lumina-prose strong {
+  color: #ffffff;
+}
+
+.lumina-prose h1,
+.lumina-prose h2,
+.lumina-prose h3,
+.lumina-prose h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: 1.4rem;
+  margin-bottom: 0.55rem;
+  line-height: 1.32;
+  color: #0f172a;
+}
+
+.dark .lumina-prose h1,
+.dark .lumina-prose h2,
+.dark .lumina-prose h3,
+.dark .lumina-prose h4 {
+  color: #ffffff;
+}
+
+.lumina-prose h1 {
+  font-size: 1.3rem;
+}
+.lumina-prose h2 {
+  font-size: 1.16rem;
+}
+.lumina-prose h3 {
+  font-size: 1.04rem;
+}
+.lumina-prose h4 {
+  font-size: 0.98rem;
+}
+
+.lumina-prose ul {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+  margin: 0.6rem 0 1rem;
+}
+
+.lumina-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.4rem;
+  margin: 0.6rem 0 1rem;
+}
+
+.lumina-prose li {
+  margin-bottom: 0.45rem;
+  padding-left: 0.12rem;
+}
+
+.lumina-prose li::marker {
+  color: #52525b;
+  font-weight: 600;
+}
+
+.dark .lumina-prose li::marker {
+  color: #a1a1aa;
+}
+
+.lumina-prose li > ul,
+.lumina-prose li > ol {
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.lumina-prose a {
+  color: #15803d;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+
+.dark .lumina-prose a {
+  color: #e4e4e7;
+  text-decoration-color: rgba(118, 185, 0, 0.72);
+}
+
+/* Smooth edge-to-edge flowing chat stream ("side se aaye ek dhaar") */
+@keyframes evarado-edge-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes evarado-stream-dhaar {
+  0% {
+    background-position: 0% -100%;
+  }
+  100% {
+    background-position: 0% 200%;
+  }
+}
+
+@keyframes evarado-block-flow {
+  0% {
+    opacity: 0.32;
+    transform: translateX(-7px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-evarado-edge-in {
+  animation: evarado-edge-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.evarado-stream-edge {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: -10px;
+  width: 2.5px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(118, 185, 0, 0.08) 0%,
+    rgba(118, 185, 0, 0.95) 38%,
+    rgba(52, 211, 153, 0.92) 62%,
+    rgba(163, 230, 53, 0.08) 100%
+  );
+  background-size: 100% 220%;
+  box-shadow: 0 0 10px rgba(118, 185, 0, 0.45);
+  animation: evarado-stream-dhaar 1.4s linear infinite;
+}
+
+.evarado-stream-prose .lumina-prose > :last-child {
+  animation: evarado-block-flow 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lumina-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.lumina-prose hr {
+  border: 0;
+  border-top: 1px solid rgba(68, 71, 70, 0.14);
+  margin: 1.35rem 0;
+}
+
+.dark .lumina-prose hr {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* === Chanakya Website Modes (Dark Obsidian + Crisp Light) & Liquid Glass === */
+.chanakya-site {
+  --site-bg: #060708;
+  --site-bg-alt: #0a0c0e;
+  --site-surface: #0e1114;
+  --site-surface-2: #101316;
+  --site-text: #f3f4f6;
+  --site-heading: #ffffff;
+  --site-muted: #9ca3af;
+  --site-border: rgba(255, 255, 255, 0.08);
+  --site-accent: #76b900;
+  --site-accent-hover: #8ad300;
+  --site-accent-ink: #060708;
+  --site-glass-bg: rgba(16, 20, 24, 0.56);
+  --site-glass-bg-strong: rgba(14, 18, 22, 0.72);
+  --site-glass-border: rgba(255, 255, 255, 0.14);
+  --site-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --site-glass-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.75);
+  background-color: var(--site-bg);
+  color: var(--site-text);
+  transition: background-color 260ms ease, color 260ms ease;
+}
+
+.chanakya-site.site-light {
+  --site-bg: #f6f8fa;
+  --site-bg-alt: #edf1f5;
+  --site-surface: #ffffff;
+  --site-surface-2: #f8fafc;
+  --site-text: #1e293b;
+  --site-heading: #0f172a;
+  --site-muted: #475569;
+  --site-border: rgba(15, 23, 42, 0.1);
+  --site-accent: #5a9400;
+  --site-accent-hover: #4b7c00;
+  --site-accent-ink: #ffffff;
+  --site-glass-bg: rgba(255, 255, 255, 0.62);
+  --site-glass-bg-strong: rgba(255, 255, 255, 0.8);
+  --site-glass-border: rgba(15, 23, 42, 0.12);
+  --site-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+  --site-glass-shadow: 0 20px 48px -24px rgba(15, 23, 42, 0.18);
+  background-color: var(--site-bg);
+  color: var(--site-text);
+}
+
+.chanakya-admin-glass {
+  --site-bg: #f6f8fa;
+  --site-bg-alt: #edf1f5;
+  --site-surface: #ffffff;
+  --site-surface-2: #f8fafc;
+  --site-text: #1e293b;
+  --site-heading: #0f172a;
+  --site-muted: #475569;
+  --site-border: rgba(15, 23, 42, 0.1);
+  --site-accent: #5a9400;
+  --site-accent-hover: #4b7c00;
+  --site-accent-ink: #ffffff;
+  --site-glass-bg: rgba(255, 255, 255, 0.62);
+  --site-glass-bg-strong: rgba(255, 255, 255, 0.8);
+  --site-glass-border: rgba(15, 23, 42, 0.12);
+  --site-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+  --site-glass-shadow: 0 20px 48px -24px rgba(15, 23, 42, 0.18);
+  background-color: var(--site-bg);
+  color: var(--site-text);
+}
+
+.dark .chanakya-admin-glass {
+  --site-bg: #060708;
+  --site-bg-alt: #0a0c0e;
+  --site-surface: #0e1114;
+  --site-surface-2: #101316;
+  --site-text: #f3f4f6;
+  --site-heading: #ffffff;
+  --site-muted: #9ca3af;
+  --site-border: rgba(255, 255, 255, 0.08);
+  --site-accent: #76b900;
+  --site-accent-hover: #8ad300;
+  --site-accent-ink: #060708;
+  --site-glass-bg: rgba(16, 20, 24, 0.56);
+  --site-glass-bg-strong: rgba(14, 18, 22, 0.72);
+  --site-glass-border: rgba(255, 255, 255, 0.14);
+  --site-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --site-glass-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.75);
+  background-color: var(--site-bg);
+  color: var(--site-text);
+}
+
+/* Harmonize existing website pages seamlessly in Light Mode without touching hero imagery overlays */
+.chanakya-site.site-light header {
+  background-color: rgba(255, 255, 255, 0.86) !important;
+  border-color: rgba(15, 23, 42, 0.09) !important;
+}
+
+.chanakya-site.site-light footer {
+  background-color: #eef2f6 !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+.chanakya-site.site-light footer button.hover\:text-white:hover,
+.chanakya-site.site-light header button.hover\:text-white:hover {
+  color: #0f172a !important;
+}
+
+.chanakya-site.site-light footer button.hover\:bg-white\/\[0\.08\]:hover {
+  background-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+.chanakya-site.site-light section:not([data-hero-stage]) {
+  background-color: var(--site-bg) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.chanakya-site.site-light section.bg-\[\#0a0c0e\] {
+  background-color: var(--site-bg-alt) !important;
+}
+
+.chanakya-site.site-light [data-surface="card"],
+.chanakya-site.site-light .bg-\[\#0e1114\]:not([data-preserve-dark]),
+.chanakya-site.site-light .bg-\[\#101316\]:not([data-preserve-dark]),
+.chanakya-site.site-light .bg-\[\#0d1013\]:not([data-preserve-dark]),
+.chanakya-site.site-light .bg-\[\#0b0d10\]:not([data-preserve-dark]),
+.chanakya-site.site-light .bg-\[\#0b0d0f\]:not([data-preserve-dark]),
+.chanakya-site.site-light .bg-\[\#101214\]:not([data-preserve-dark]) {
+  background-color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 12px 30px -22px rgba(15, 23, 42, 0.16);
+}
+
+.chanakya-site.site-light .bg-\[\#090b0d\]:not([data-preserve-dark]),
+.chanakya-site.site-light .bg-\[\#0a0c0e\]:not([data-preserve-dark]):not(section),
+.chanakya-site.site-light .bg-\[\#060708\]:not([data-preserve-dark]):not(section) {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.09) !important;
+}
+
+.chanakya-site.site-light .text-white:not([data-keep-white]):not([data-hero-stage] *):not(.bg-\[\#76b900\] *) {
+  color: #0f172a !important;
+}
+
+.chanakya-site.site-light .text-\[\#e5e7eb\],
+.chanakya-site.site-light .text-\[\#d1d5db\],
+.chanakya-site.site-light .text-\[\#c5cbd3\]:not([data-hero-stage] *),
+.chanakya-site.site-light .text-\[\#b9c1ca\]:not([data-hero-stage] *) {
+  color: #334155 !important;
+}
+
+.chanakya-site.site-light .text-\[\#a3a8ae\]:not([data-hero-stage] *),
+.chanakya-site.site-light .text-\[\#9ca3af\]:not([data-hero-stage] *),
+.chanakya-site.site-light .text-\[\#8b949e\] {
+  color: #475569 !important;
+}
+
+.chanakya-site.site-light .text-\[\#76b900\] {
+  color: #4f8500 !important;
+}
+
+.chanakya-site.site-light .text-\[\#c6f36b\] {
+  color: #3f6b00 !important;
+}
+
+.chanakya-site.site-light .border-white\/\[0\.08\],
+.chanakya-site.site-light .border-white\/\[0\.09\],
+.chanakya-site.site-light .border-white\/\[0\.07\],
+.chanakya-site.site-light .border-white\/\[0\.06\],
+.chanakya-site.site-light .border-white\/\[0\.1\],
+.chanakya-site.site-light .border-white\/10,
+.chanakya-site.site-light .border-white\/12,
+.chanakya-site.site-light .border-white\/15,
+.chanakya-site.site-light .border-white\/20 {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+.chanakya-site.site-light .divide-white\/\[0\.08\] > :not(:first-child),
+.chanakya-site.site-light .divide-white\/\[0\.07\] > :not(:first-child),
+.chanakya-site.site-light .divide-white\/\[0\.06\] > :not(:first-child) {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+.chanakya-site.site-light input {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Liquid Flow Animated Mesh & Glassmorphism Cards */
+@keyframes liquid-blob-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(12%, -8%, 0) scale(1.12) rotate(12deg);
+  }
+  66% {
+    transform: translate3d(-8%, 10%, 0) scale(0.94) rotate(-10deg);
+  }
+}
+
+@keyframes liquid-blob-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg);
+  }
+  40% {
+    transform: translate3d(-14%, 12%, 0) scale(1.15) rotate(-16deg);
+  }
+  75% {
+    transform: translate3d(10%, -10%, 0) scale(0.92) rotate(10deg);
+  }
+}
+
+@keyframes liquid-blob-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(16%, 14%, 0) scale(1.18);
+  }
+}
+
+@keyframes liquid-wave-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.liquid-blob-a {
+  animation: liquid-blob-drift-a 16s ease-in-out infinite;
+}
+
+.liquid-blob-b {
+  animation: liquid-blob-drift-b 19s ease-in-out infinite;
+}
+
+.liquid-blob-c {
+  animation: liquid-blob-drift-c 22s ease-in-out infinite;
+}
+
+.liquid-glass-card {
+  position: relative;
+  background: var(--site-glass-bg);
+  border: 1px solid var(--site-glass-border);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: var(--site-glass-highlight), var(--site-glass-shadow);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease, background-color 220ms ease;
+}
+
+.liquid-glass-card:hover {
+  border-color: rgba(118, 185, 0, 0.42);
+}
+
+.liquid-glass-pill {
+  background: var(--site-glass-bg-strong);
+  border: 1px solid var(--site-glass-border);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--site-glass-highlight);
+}
+
+.liquid-flow-bar {
+  background: linear-gradient(90deg, #76b900, #14b8a6, #38bdf8, #76b900);
+  background-size: 260% 100%;
+  animation: liquid-wave-shift 6s ease infinite;
+}
+
+.liquid-glass-sheen {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.02) 40%,
+    rgba(118, 185, 0, 0.08) 100%
+  );
+}
+
+.chanakya-site.site-light .liquid-glass-sheen,
+.chanakya-admin-glass .liquid-glass-sheen {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.32) 45%,
+    rgba(118, 185, 0, 0.09) 100%
+  );
+}
+
+.dark .chanakya-admin-glass .liquid-glass-sheen {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.02) 40%,
+    rgba(118, 185, 0, 0.08) 100%
+  );
+}
+
+/* =====================================================================
+   CHATGPT-STYLE IMAGE MAKING & PROGRESSIVE REVEAL EFFECT
+   ===================================================================== */
+@keyframes img-gen-aurora-a {
+  0%, 100% {
+    transform: translate(-12%, -10%) scale(1.05);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(18%, 14%) scale(1.22);
+    opacity: 0.65;
+  }
+}
+
+@keyframes img-gen-aurora-b {
+  0%, 100% {
+    transform: translate(20%, -18%) scale(1.1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate(-16%, 20%) scale(0.95);
+    opacity: 0.92;
+  }
+}
+
+@keyframes img-gen-aurora-c {
+  0%, 100% {
+    transform: translate(0%, 22%) scale(1.0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate(-12%, -16%) scale(1.24);
+    opacity: 0.55;
+  }
+}
+
+@keyframes img-gen-shimmer-sweep {
+  0% {
+    transform: translateX(-115%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(165%) skewX(-18deg);
+  }
+}
+
+@keyframes img-gen-scanline {
+  0% {
+    transform: translateY(-20%);
+    opacity: 0.15;
+  }
+  20%, 80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(520%);
+    opacity: 0.15;
+  }
+}
+
+@keyframes img-gen-reveal-sharp {
+  0% {
+    filter: blur(26px) saturate(1.22) brightness(1.08);
+    transform: scale(1.045);
+    opacity: 0.55;
+  }
+  45% {
+    filter: blur(11px) saturate(1.1) brightness(1.03);
+    transform: scale(1.018);
+    opacity: 0.88;
+  }
+  100% {
+    filter: blur(0px) saturate(1) brightness(1);
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes img-gen-reveal-curtain {
+  0% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+  78% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(104%);
+    opacity: 0;
+  }
+}
+
+.img-gen-blob-a {
+  animation: img-gen-aurora-a 7.5s ease-in-out infinite;
+}
+
+.img-gen-blob-b {
+  animation: img-gen-aurora-b 9s ease-in-out infinite;
+}
+
+.img-gen-blob-c {
+  animation: img-gen-aurora-c 10.5s ease-in-out infinite;
+}
+
+.img-gen-sweep {
+  animation: img-gen-shimmer-sweep 2.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.img-gen-scan {
+  animation: img-gen-scanline 3.1s ease-in-out infinite;
+}
+
+.img-gen-reveal {
+  animation: img-gen-reveal-sharp 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.img-gen-curtain {
+  animation: img-gen-reveal-curtain 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  .animate-lumina-thinking,
+  .animate-ovysha-orbit,
+  .animate-orb-breathe,
+  .animate-orb-ring,
+  .ovysha-radar-ring,
+  .ovysha-shimmer-text,
+  .ovysha-skeleton-bar,
+  .ovysha-comet-caret,
+  .ovysha-composer-shell,
+  .ovysha-typing-beam,
+  .lumina-greeting,
+  .liquid-blob-a,
+  .liquid-blob-b,
+  .liquid-blob-c,
+  .liquid-flow-bar,
+  .img-gen-blob-a,
+  .img-gen-blob-b,
+  .img-gen-blob-c,
+  .img-gen-sweep,
+  .img-gen-scan,
+  .img-gen-reveal,
+  .img-gen-curtain,
+  .animate-evarado-edge-in,
+  .evarado-stream-edge,
+  .evarado-stream-prose .lumina-prose > :last-child {
+    animation: none !important;
+  }
+}

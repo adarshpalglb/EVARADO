@@ -1,0 +1,346 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated user profile stored under users/{userId}/private/profile",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["free", "pro"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "plan", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "User chat conversation metadata document",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "gemId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "modelTier": {
+          "type": "string",
+          "enum": ["lite", "flash", "thinking", "ultra"]
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "gemId", "modelTier", "pinned", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a user conversation subcollection",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "modelTier": {
+          "type": "string",
+          "enum": ["lite", "flash", "thinking", "ultra"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "role", "text", "createdAt"]
+    },
+    "CustomGem": {
+      "title": "CustomGem",
+      "description": "User-created custom AI persona Gem",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "shortDesc": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "systemInstruction": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["spark", "code", "book", "pen", "globe", "briefcase"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "shortDesc", "systemInstruction", "iconKey", "createdAt", "updatedAt"]
+    },
+    "MediaDraft": {
+      "title": "MediaDraft",
+      "description": "Saved image or video creation prompt draft",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["image", "video"]
+        },
+        "prompt": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "enhancedPrompt": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "style": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["1:1", "16:9", "9:16", "4:3"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "mediaType", "prompt", "enhancedPrompt", "style", "aspectRatio", "createdAt"]
+    },
+    "AdminUserRecord": {
+      "title": "AdminUserRecord",
+      "description": "Owner-only analytics summary for each registered user",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["free", "pro"]
+        },
+        "loginCount": {
+          "type": "number"
+        },
+        "messageCount": {
+          "type": "number"
+        },
+        "studioCount": {
+          "type": "number"
+        },
+        "device": {
+          "type": "string",
+          "enum": ["mobile", "desktop", "tablet"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["auto", "en", "hi", "hinglish"]
+        },
+        "firstSeenAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "plan", "loginCount", "messageCount", "studioCount", "device", "language", "firstSeenAt", "lastLoginAt", "updatedAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Aggregate product usage event visible strictly to the owner admin",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["signup", "login", "chat", "search_chat", "voice_chat", "studio_prompt", "studio_image", "studio_video", "plan_upgrade", "gem_created"]
+        },
+        "modelTier": {
+          "type": "string",
+          "enum": ["lite", "flash", "thinking", "ultra"]
+        },
+        "gemId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "device": {
+          "type": "string",
+          "enum": ["mobile", "desktop", "tablet"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["auto", "en", "hi", "hinglish"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "eventType", "modelTier", "gemId", "device", "language", "createdAt"]
+    },
+    "UserFeedback": {
+      "title": "UserFeedback",
+      "description": "Thumbs up/down response quality feedback visible strictly to the owner admin",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rating": {
+          "type": "string",
+          "enum": ["up", "down"]
+        },
+        "modelTier": {
+          "type": "string",
+          "enum": ["lite", "flash", "thinking", "ultra"]
+        },
+        "gemId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "rating", "modelTier", "gemId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile containing email and plan state"
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "User conversation metadata documents"
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Ordered chat messages belonging to a user conversation"
+    },
+    "/users/{userId}/gems/{gemId}": {
+      "schema": { "$ref": "#/entities/CustomGem" },
+      "description": "Custom AI assistant personas created by the user"
+    },
+    "/users/{userId}/mediaDrafts/{draftId}": {
+      "schema": { "$ref": "#/entities/MediaDraft" },
+      "description": "Saved image and video prompt studio drafts"
+    },
+    "/adminUsers/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUserRecord" },
+      "description": "Owner-only user directory with login, chat, studio, and plan analytics"
+    },
+    "/adminEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Owner-only usage event stream for KPIs and 7-day charts"
+    },
+    "/adminFeedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/UserFeedback" },
+      "description": "Owner-only response quality ratings by model tier and Gem"
+    }
+  }
+}

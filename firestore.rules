@@ -1,0 +1,363 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared Primitive Helpers ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Bootstrapped owner-admin check (strictly requires verified email)
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'adarshpal923592@gmail.com';
+    }
+
+    // ---- Validation Blueprints (synchronized with firebase-blueprint.json) ----
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'plan', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'country', 'phone', 'plan', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() <= 100
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 600))
+        && (!('country' in data) || (data.country is string && data.country.size() <= 64))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 24))
+        && data.plan in ['free', 'pro']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data, userId) {
+      return data.keys().hasAll(['ownerId', 'title', 'gemId', 'modelTier', 'pinned', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'gemId', 'modelTier', 'pinned', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.gemId is string && data.gemId.size() >= 1 && data.gemId.size() <= 64
+        && data.modelTier in ['lite', 'flash', 'thinking', 'ultra']
+        && data.pinned is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.keys().hasAll(['ownerId', 'role', 'text', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'role', 'text', 'modelTier', 'createdAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.role in ['user', 'assistant']
+        && data.text is string && data.text.size() <= 20000
+        && (!('modelTier' in data) || data.modelTier in ['lite', 'flash', 'thinking', 'ultra'])
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCustomGem(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'shortDesc', 'systemInstruction', 'iconKey', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'shortDesc', 'systemInstruction', 'iconKey', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.shortDesc is string && data.shortDesc.size() <= 160
+        && data.systemInstruction is string && data.systemInstruction.size() <= 4000
+        && data.iconKey in ['spark', 'code', 'book', 'pen', 'globe', 'briefcase']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMediaDraft(data, userId) {
+      return data.keys().hasAll(['ownerId', 'mediaType', 'prompt', 'enhancedPrompt', 'style', 'aspectRatio', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'mediaType', 'prompt', 'enhancedPrompt', 'style', 'aspectRatio', 'createdAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.mediaType in ['image', 'video']
+        && data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 1000
+        && data.enhancedPrompt is string && data.enhancedPrompt.size() <= 3000
+        && data.style is string && data.style.size() <= 40
+        && data.aspectRatio in ['1:1', '16:9', '9:16', '4:3']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminUserRecord(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'plan', 'loginCount', 'messageCount', 'studioCount', 'device', 'language', 'firstSeenAt', 'lastLoginAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'plan', 'loginCount', 'messageCount', 'studioCount', 'device', 'language', 'firstSeenAt', 'lastLoginAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() <= 100
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 600))
+        && data.plan in ['free', 'pro']
+        && data.loginCount is int && data.loginCount >= 0 && data.loginCount <= 1000000
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 10000000
+        && data.studioCount is int && data.studioCount >= 0 && data.studioCount <= 1000000
+        && data.device in ['mobile', 'desktop', 'tablet']
+        && data.language in ['auto', 'en', 'hi', 'hinglish']
+        && data.firstSeenAt is timestamp
+        && data.lastLoginAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return data.keys().hasAll(['userId', 'eventType', 'modelTier', 'gemId', 'device', 'language', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'eventType', 'modelTier', 'gemId', 'device', 'language', 'createdAt'])
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.eventType in ['signup', 'login', 'chat', 'search_chat', 'voice_chat', 'studio_prompt', 'studio_image', 'studio_video', 'plan_upgrade', 'gem_created']
+        && data.modelTier in ['lite', 'flash', 'thinking', 'ultra']
+        && data.gemId is string && data.gemId.size() >= 1 && data.gemId.size() <= 64
+        && data.device in ['mobile', 'desktop', 'tablet']
+        && data.language in ['auto', 'en', 'hi', 'hinglish']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserFeedback(data) {
+      return data.keys().hasAll(['userId', 'rating', 'modelTier', 'gemId', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'rating', 'modelTier', 'gemId', 'createdAt'])
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.rating in ['up', 'down']
+        && data.modelTier in ['lite', 'flash', 'thinking', 'ultra']
+        && data.gemId is string && data.gemId.size() >= 1 && data.gemId.size() <= 64
+        && data.createdAt is timestamp;
+    }
+
+    function ownsParentConversation(userId, conversationId) {
+      return get(/databases/$(database)/documents/users/$(userId)/conversations/$(conversationId)).data.ownerId == request.auth.uid;
+    }
+
+    // ---- Private User Profile (PII Isolation) ----
+    match /users/{userId}/private/{docId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId) && docId == 'profile';
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && docId == 'profile'
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == request.auth.uid
+        && (incoming().plan == 'free' || isAdmin())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && docId == 'profile'
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['plan', 'updatedAt']))
+          || (isVerifiedOwner(userId)
+            && incoming().plan == existing().plan
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'country', 'phone', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    // ---- User Conversations ----
+    match /users/{userId}/conversations/{conversationId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(conversationId)
+        && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(conversationId)
+        && isValidConversation(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(conversationId)
+        && isValidConversation(incoming(), userId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['modelTier', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt'])
+        );
+      allow delete: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(conversationId)
+        && existing().ownerId == request.auth.uid;
+
+      // ---- Chat Messages (Master Gate subcollection) ----
+      match /messages/{messageId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && existing().ownerId == request.auth.uid
+          && ownsParentConversation(userId, conversationId);
+        allow list: if isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && isValidChatMessage(incoming(), userId)
+          && incoming().createdAt == request.time
+          && ownsParentConversation(userId, conversationId);
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && existing().ownerId == request.auth.uid
+          && ownsParentConversation(userId, conversationId);
+      }
+    }
+
+    // ---- Custom Gems ----
+    match /users/{userId}/gems/{gemId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(gemId)
+        && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(gemId)
+        && isValidCustomGem(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(gemId)
+        && isValidCustomGem(incoming(), userId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'shortDesc', 'systemInstruction', 'iconKey', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(gemId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // ---- Media Studio Prompt Drafts ----
+    match /users/{userId}/mediaDrafts/{draftId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(draftId)
+        && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(draftId)
+        && isValidMediaDraft(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(draftId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // ---- Owner-Only Admin Directory ----
+    match /adminUsers/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || isOwner(userId));
+      allow list: if isAdmin();
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidAdminUserRecord(incoming(), userId)
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && (incoming().plan == 'free' || isAdmin())
+        && incoming().loginCount == 1
+        && incoming().messageCount == 0
+        && incoming().studioCount == 0
+        && incoming().firstSeenAt == request.time
+        && incoming().lastLoginAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidAdminUserRecord(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().firstSeenAt == existing().firstSeenAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['plan', 'updatedAt']))
+          || (isVerifiedOwner(userId) && incoming().plan == existing().plan && (
+            // Action: User login refresh
+            (incoming().lastLoginAt == request.time
+              && incoming().loginCount == existing().loginCount + 1
+              && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'device', 'language', 'loginCount', 'lastLoginAt', 'updatedAt']))
+            // Action: Increment message count
+            || (incoming().messageCount == existing().messageCount + 1
+              && incoming().diff(existing()).affectedKeys().hasOnly(['messageCount', 'updatedAt']))
+            // Action: Increment studio count
+            || (incoming().studioCount == existing().studioCount + 1
+              && incoming().diff(existing()).affectedKeys().hasOnly(['studioCount', 'updatedAt']))
+          ))
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // ---- Owner-Only Analytics Event Stream ----
+    match /adminEvents/{eventId} {
+      allow get: if isAdmin() && isValidId(eventId);
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(eventId)
+        && isValidAnalyticsEvent(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    // ---- Owner-Only Feedback Quality Log ----
+    match /adminFeedback/{feedbackId} {
+      allow get: if isAdmin() && isValidId(feedbackId);
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(feedbackId)
+        && isValidUserFeedback(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(feedbackId);
+    }
+  }
+}

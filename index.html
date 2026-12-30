@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>EVARADO — Smart Personal Assistant</title>
+    <meta
+      name="description"
+      content="A fast, multimodal personal assistant with real-time streaming, web search grounding, voice conversation, and custom Gems."
+    />
+    <meta property="og:title" content="EVARADO — Smart Personal Assistant" />
+    <meta
+      property="og:description"
+      content="A fast, multimodal AI assistant with real-time streaming, web search grounding, voice conversation, and custom Gems."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/evarado-logo.png?v=4" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/evarado-logo.png?v=4" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="EVARADO" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/pwa-512x512.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="google-adsense-account" content="ca-pub-1293825802236111" />
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1293825802236111"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      (function () {
+        try {
+          window.__chanakyaDeferredInstall = null;
+          window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.__chanakyaDeferredInstall = e;
+            window.dispatchEvent(new Event('chanakya:installable'));
+          });
+        } catch (e) {}
+        try {
+          var saved = localStorage.getItem('lumina_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark) || (saved === 'system' && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-white text-[#1f1f1f] dark:bg-black dark:text-[#f4f4f5] antialiased selection:bg-[#d3e3fd] selection:text-[#041e49] dark:selection:bg-[#27272a] dark:selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
